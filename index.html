@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Christmas Surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,700;1,700&family=Dancing+Script:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>if(new URLSearchParams(location.search).get('id'))document.documentElement.classList.add('viewer')</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#b3202e;--green:#163a2b;--gold:#c8973f;--cream:#fffaf0;--mut:#587364;--line:#e3d0a8}
+body{font-family:Inter,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:28px 12px 60px;background:radial-gradient(circle at 50% 0,#2b5a47,#081a13 75%);color:var(--green);overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:400}
+.frame{width:100%;max-width:460px;align-self:flex-start;padding:14px;border-radius:24px;background:linear-gradient(160deg,#8e1824,#5d0f19);box-shadow:0 30px 80px -20px #000,inset 0 0 0 1px var(--gold);position:relative}
+@keyframes cane{to{background-position:396px 0}}
+.lights{position:absolute;top:2px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:3}
+.lights i{width:10px;height:15px;border-radius:50%;background:var(--c);box-shadow:0 0 12px 4px var(--c);animation:tw 1.2s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.25;box-shadow:none}}
+.card{background:var(--cream);border-radius:16px;min-height:580px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+section{display:none;flex:1;flex-direction:column;position:relative}
+section.on{display:flex;animation:in .7s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes in{from{opacity:0;transform:scale(.94) translateY(20px);filter:blur(6px)}}
+.ctr{align-items:center;justify-content:center;text-align:center;padding:44px 24px}
+h1,h2,.fd{font-family:'Playfair Display',serif}.fs{font-family:'Dancing Script',cursive}
+h2{font-size:24px;text-align:center;margin-bottom:6px;background:linear-gradient(100deg,var(--green) 35%,var(--gold) 50%,var(--green) 65%);background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{from{background-position:100%}to{background-position:-150%}}
+.sub{font-size:12.5px;color:var(--mut);margin-bottom:18px;line-height:1.6;text-align:center}
+button{font:600 12px Inter;cursor:pointer;padding:11px 22px;border-radius:30px;border:1.5px solid var(--red);background:var(--red);color:#fff;transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 20px -8px var(--red)}
+button:disabled{opacity:.45}
+.bg{background:var(--cream);color:var(--red)}
+.back{position:absolute;top:14px;left:14px;z-index:5;padding:7px 14px}
+.inp{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:14px Inter;background:#fff;margin-bottom:10px}
+.inp:focus{outline:2px solid var(--gold)}
+.qo{display:block;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:13px;margin-bottom:8px}
+.qo:has(:checked){border-color:var(--red);background:#fdeceb}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.slot{flex:1;aspect-ratio:1;border:1.5px dashed var(--gold);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:11px;overflow:hidden;cursor:pointer}
+.slot img{width:100%;height:100%;object-fit:cover}
+.err{color:var(--red);font-size:12px;margin:8px 0;display:none}
+.spin{font-size:40px;animation:spin 1.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.phone{background:linear-gradient(#0c2119,#2c5c49 75%,#eef5f2);align-items:center;justify-content:center;padding:50px 18px}
+.clock{color:#fff;text-align:center;margin-bottom:24px;font-size:13px}.clock b{display:block;font:700 48px 'Playfair Display';text-shadow:0 0 20px #ffd27a}
+.n{width:100%;background:var(--cream);border-radius:16px;padding:13px;margin-bottom:10px;font-size:12px;animation:slide .7s both}
+@keyframes slide{from{opacity:0;transform:translateX(120%)}}
+.glow{cursor:pointer;border:2px solid var(--gold);animation:slide .7s .9s both,glow 1.3s 1.6s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 28px 6px #ffd27a;transform:scale(1.04)}}
+.gift{font-size:130px;cursor:pointer;animation:wig 2s infinite;filter:drop-shadow(0 16px 12px rgba(0,0,0,.25))}
+@keyframes wig{0%,60%,100%{transform:none}65%,75%,85%{transform:rotate(-12deg) scale(1.08)}70%,80%,90%{transform:rotate(12deg) scale(1.08)}}
+.gift.open{animation:open .8s forwards}@keyframes open{to{transform:scale(3) rotate(25deg);opacity:0}}
+.float{font-size:110px;animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-18px) rotate(6deg)}}
+#no{position:relative}#no.run{position:fixed;z-index:420;transition:left .2s,top .2s}
+#toast{min-height:28px;margin-top:20px;font:700 17px 'Dancing Script';color:var(--red)}
+.photo{width:100%;height:190px;object-fit:cover}
+#lt{white-space:pre-wrap;font-size:13px;line-height:23px;max-height:260px;overflow-y:auto;margin:10px 0}
+.cert{border:3px double var(--gold);border-radius:10px;padding:26px 18px;line-height:1.9;font-size:12.5px;width:100%}
+.seal{font-size:48px;animation:stamp .8s .6s both}@keyframes stamp{from{opacity:0;transform:scale(4) rotate(-40deg)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.ph{background:#fff;padding:8px 8px 6px;box-shadow:0 12px 22px -10px rgba(22,58,43,.6);font:600 14px 'Dancing Script';animation:sway 4s ease-in-out infinite alternate;transform-origin:top center}
+.ph:nth-child(even){animation-delay:-2s}@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.ph:before{content:none}.ph img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.note{background:#f1f7f0;border-radius:10px;padding:14px 8px;font-size:11px;line-height:2;align-self:center}
+.sleigh{position:absolute;top:8px;left:0;font-size:26px;white-space:nowrap;animation:fly 11s linear infinite;pointer-events:none;z-index:2}
+@keyframes fly{from{transform:translateX(-130px)}50%{transform:translate(220px,14px)}to{transform:translateX(520px)}}
+.viewer #s-intake{display:none}.viewer #s-boot{display:flex}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#sky,.sleigh{display:none}}
+
+/* refined motion */
+.lights{top:4px}.lights i{width:6px;height:8px;--c:#ffd58a;box-shadow:0 0 10px 3px rgba(255,200,110,.7);animation:tw 2.8s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.55}}
+section.on{animation:in .6s ease both}@keyframes in{from{opacity:0}}
+section.on>*:not(.back):not(#toast){animation:rise .9s cubic-bezier(.16,1,.3,1) both}
+section.on>:nth-child(3){animation-delay:.08s}section.on>:nth-child(4){animation-delay:.16s}section.on>:nth-child(n+5){animation-delay:.24s}
+@keyframes rise{from{opacity:0;translate:0 18px}}
+h2{animation:none;background:none;color:var(--green)}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px #5d0f19}
+.n{animation-timing-function:cubic-bezier(.16,1,.3,1)}
+@keyframes slide{from{opacity:0;transform:translateY(-24px) scale(.96)}}
+@keyframes glow{to{box-shadow:0 0 24px 2px rgba(255,210,122,.75)}}
+.gift{all:unset;cursor:pointer;position:relative;width:170px;height:170px;margin-top:40px;display:block}
+.gift:hover{transform:none;box-shadow:none}
+.gift i{position:absolute;display:block;border-radius:6px;transition:transform .9s cubic-bezier(.3,1.4,.5,1),opacity .9s}
+.box{inset:52px 10px 0;background:linear-gradient(90deg,transparent 43%,#e8c170 43% 57%,transparent 57%),linear-gradient(120deg,#c92a39,#7d111d);box-shadow:0 24px 30px -16px rgba(0,0,0,.55);z-index:2}
+.lid{left:0;right:0;top:34px;height:30px;background:linear-gradient(90deg,transparent 43%,#f1d28c 43% 57%,transparent 57%),linear-gradient(#d63a49,#a51c2a);z-index:3}
+.lid:before,.lid:after{content:'';position:absolute;bottom:100%;width:38px;height:24px;border:8px solid #e8c170;border-radius:50% 50% 8px 50%;right:50%}
+.lid:after{right:auto;left:50%;border-radius:50% 50% 50% 8px}
+.ray{left:35px;top:0;width:100px;height:100px;border-radius:50%!important;background:radial-gradient(#fff3c4,#ffd27a 35%,transparent 70%);opacity:0;transform:scale(.3);z-index:1}
+.gift.open .lid{transform:translate(34px,-70px) rotate(24deg)}
+.gift.open .ray{opacity:1;transform:scale(2.8)}
+.float{font-size:72px}
+.seal{animation:stamp .7s .7s cubic-bezier(.3,1.5,.5,1) both}@keyframes stamp{from{opacity:0;transform:scale(1.8)}}
+.ph{animation:drop 1s cubic-bezier(.16,1,.3,1) both;rotate:-2deg;transition:rotate .4s,scale .4s}
+.ph:nth-child(even){rotate:2deg;animation-delay:.15s}.ph:hover{rotate:0deg;scale:1.03}
+@keyframes drop{from{opacity:0;translate:0 -30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* winter ivory, evergreen, a touch of berry */
+:root{--red:#9e2b33;--green:#1f3b30;--gold:#b8955a;--cream:#fbf8f2;--mut:#6f7d74;--line:#e8e0d0}
+body{background:radial-gradient(ellipse at 50% 0,#31503f,#14251d 65%,#0d1913)}
+.frame{padding:0;background:none;border-radius:28px;box-shadow:0 40px 80px -30px #000}
+.card{background:var(--cream);border-radius:28px;min-height:620px}
+.lights{display:none}
+h1,h2,.fd{font-family:'Cormorant Garamond',serif}h2{font-size:32px;font-weight:500;color:var(--green)}
+.fs{font-family:'Great Vibes',cursive}.sub{color:var(--mut)}
+button{background:var(--green);border:1px solid var(--green);color:#fbf8f2;font-weight:600;letter-spacing:.3px;padding:12px 24px}
+button.bg{background:transparent;color:var(--green);border-color:#d5ccb8}
+button:hover{box-shadow:0 10px 20px -12px #14251d}
+#yes,#paybtn,#s-intake>button{background:var(--red);border-color:var(--red)}
+.gift,.gift:hover{background:none;border:0;box-shadow:none}
+.inp,.qo{background:#fff;border-color:var(--line);color:var(--green)}
+.qo:has(:checked){border-color:var(--green);background:#f0f3ee}.qo input{accent-color:var(--green)}
+.phone{background:linear-gradient(#1b3329,#3d5f4f)}
+.n{background:rgba(251,248,242,.95);color:var(--green)}
+.note{background:#eef1ea;border:0}
+.ph{background:#fff;color:var(--green);font:400 20px 'Great Vibes';box-shadow:0 14px 28px -16px rgba(20,37,29,.5)}
+.box{background:linear-gradient(90deg,transparent 43%,#d9bd83 43% 57%,transparent 57%),linear-gradient(120deg,#a8333b,#7a1d26)}
+.lid{background:linear-gradient(90deg,transparent 43%,#e6cd97 43% 57%,transparent 57%),linear-gradient(#b23a42,#8d242d)}
+#toast,#price{color:var(--red)}
+.orn{font-size:54px;color:var(--gold);text-shadow:0 0 24px #f3dca2;margin-bottom:8px}
+
+.box{background:linear-gradient(90deg,transparent 43%,#e8c170 43% 57%,transparent 57%),linear-gradient(120deg,#fbf6ec,#d9c7a6)}
+.lid{background:linear-gradient(90deg,transparent 43%,#f1d28c 43% 57%,transparent 57%),linear-gradient(#fffdf7,#e8d8b8)}
+.cert{position:relative;background:radial-gradient(circle,#fffdf7,#f3e6cb);color:#4a2a22;border:1px solid #b88a3b;border-radius:4px;padding:38px 24px 30px;font:500 16px/1.6 'Cormorant Garamond',serif;box-shadow:0 0 0 6px #fbf1df,0 0 0 8px #b88a3b,0 24px 40px -18px #000;width:calc(100% - 16px)}
+.cert:before{content:'';position:absolute;inset:9px;border:3px double #b88a3b}
+.cert>*{position:relative}.cert h2{color:#8f1020;font:italic 500 27px/1.2 'Cormorant Garamond';margin-bottom:14px}
+.cert #cr{font:400 44px/1.3 'Great Vibes';color:#8f1020!important;border-bottom:1px solid #b88a3b;margin:4px 20px 10px}
+.cert #cq{font-style:italic;font-size:18px;margin:4px 0 8px}.cert #cd{font-size:13px;margin-top:12px}
+.seal{width:62px;height:62px;margin:12px auto 0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#f6dfa6;background:radial-gradient(circle at 35% 30%,#c22a3b,#6b0b18);box-shadow:0 0 0 3px #f6dfa6,0 0 0 6px #8f1020}
+</style></head><body>
+<canvas id="sky"></canvas>
+<div class="frame"><div class="lights" id="lights"></div><div class="card">
+
+<section id="s-boot" class="ctr"><div class="spin" id="bspin">❄️</div><p class="sub" id="btxt">Opening your surprise…</p><button id="bretry" style="display:none" onclick="location.reload()">Retry</button></section>
+
+<section id="s-intake" class="on" style="padding:48px 24px 26px">
+<h2>Merry Christmas</h2><p class="sub">Wrap up a little surprise in a minute.</p>
+<input id="i-to" class="inp" placeholder="Their name"><input id="i-from" class="inp" placeholder="Your name">
+<div id="qopts">
+<label class="qo"><input type="radio" name="pq" value="Will you be my Christmas date forever?" checked> Will you be my Christmas date forever?</label>
+<label class="qo"><input type="radio" name="pq" value="Do you know you're my favourite gift?"> Do you know you're my favourite gift?</label>
+<label class="qo"><input type="radio" name="pq" value="Will you let me spoil you this Christmas?"> Will you let me spoil you this Christmas?</label>
+<label class="qo"><input type="radio" name="pq" value="custom"> Write your own</label></div>
+<input id="i-qc" class="inp" maxlength="80" placeholder="Your question (if writing your own)">
+<div class="row" style="margin:0 0 10px"><div class="slot" onclick="pick(0)">photo 1</div><div class="slot" onclick="pick(1)">photo 2</div><div class="slot" onclick="pick(2)">photo 3</div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<textarea id="i-msg" class="inp" rows="6">Merry Christmas.
+
+Some people need fairy lights to glow. You just walk in, smile, and the whole room feels warmer.
+
+You're still the best gift I ever got.</textarea>
+<div class="err" id="ierr">Add both names and a message first.</div>
+<button onclick="preview()">Preview the surprise</button>
+</section>
+
+<section id="s-notif" class="phone"><button id="nedit" class="bg back" onclick="go('s-intake')">Edit</button>
+<div class="clock"><b id="clk"></b>Merry Christmas</div>
+<div class="n"> <b>Delivery</b><br>Your package arrives today</div>
+<div class="n" style="animation-delay:.3s"> <b>Reminder</b><br>Hot cocoa is getting cold</div>
+<div class="n" style="animation-delay:.6s"> <b>Music</b><br>Your carol playlist is ready</div>
+<div class="n glow" onclick="go('s-env')"> <b id="nsender">Someone</b><br>has a Christmas message for you. Tap to open</div>
+</section>
+
+<section id="s-env" class="ctr"><button id="eedit" class="bg back" onclick="go('s-intake')">Edit</button>
+<h2>A Christmas something</h2><p class="sub">Tap your present</p><button class="gift" id="gift" onclick="openGift()" aria-label="Open your present"><i class="ray"></i><i class="box"></i><i class="lid"></i></button></section>
+
+<section id="s-q" class="ctr"><button class="bg back" onclick="go('s-env')">Back</button>
+<div class="orn">✦</div><h1 id="qt" style="font-size:23px;white-space:pre-line;margin:14px 0 8px"></h1><p class="sub" id="qs"></p>
+<div class="row"><button id="yes" onclick="yes()">Yes</button><button id="no" class="bg">No</button></div><div id="toast"></div></section>
+
+<section id="s-cel" class="ctr"><button class="bg back" onclick="go('s-q')">Back</button>
+<div class="orn">✦</div><h2>Yay! You said yes!</h2><p class="sub" id="cmsg2"></p><button onclick="go('s-letter')">Read your letter</button></section>
+
+<section id="s-letter"><img class="photo" id="lphoto" src="photo.jpg" alt="">
+<div style="padding:18px 22px"><h1 style="font-size:19px">Dear <span id="ln"></span>,</h1><div id="lt"></div><p class="fs" style="text-align:right;font-size:18px">from <span id="ls"></span></p>
+<div class="row"><button class="bg" onclick="go('s-cel')">Back</button><button onclick="go('s-cert')">Next</button></div></div></section>
+
+<section id="s-cert" class="ctr"><div class="cert"><h2 style="font-size:19px">Certificate of Christmas Magic</h2>This is to certify that<div class="fs" id="cr" style="font-size:26px;color:var(--red)"></div>said <b>YES</b> to <span id="cs"></span>'s question:<div class="fd" id="cq"></div>and is on the Nice List forever.<div id="cd"></div><div class="seal">✦</div></div>
+<div class="row"><button class="bg" onclick="go('s-letter')">Back</button><button onclick="dlCert()">Download</button><button onclick="go('s-gal')">Next</button></div></section>
+
+<section id="s-gal" style="padding:44px 20px 24px;text-align:center"><h2>A winter of little moments</h2>
+<div class="grid">
+<div class="ph"><img id="bp0" alt="">My favourite person</div>
+<div class="note"><b>Why you're on the Nice List</b><br>★ You're kind<br>★ You lift everyone<br>★ You make it magical</div>
+<div class="ph"><img id="bp1" alt="">My happiness</div>
+<div class="ph"><img src="photo.jpg" alt="">My snow angel</div>
+<div class="ph"><img id="bp2" alt="">You + me</div>
+<div class="ph"><img src="photo1.jpg" alt="">My star</div></div>
+<p class="fs" style="font-size:18px">Every day feels like Christmas with you</p>
+<div class="row" id="gact"><button class="bg" onclick="go('s-cert')">Back</button><button onclick="toPay()">Generate link</button></div></section>
+
+<section id="s-pay" class="ctr"><h2>Almost there</h2><p class="sub">Unlock the link to send it.</p><h1 id="price" style="font-size:40px;color:var(--red);margin-bottom:14px"></h1>
+<input id="i-cp" class="inp" placeholder="Coupon code"><button class="bg" onclick="coupon()">Apply</button><div class="err" id="cerr">Invalid coupon code.</div>
+<div class="row"><button class="bg" onclick="go('s-gal')">Back</button><button id="paybtn" onclick="pay()"></button></div>
+<p class="sub" id="ptxt" style="margin-top:14px"></p>
+<div id="pfail" style="display:none"><p class="sub">Payment went through, but the link wasn't created. Your payment is safe.</p><button onclick="retry()">Retry</button></div></section>
+
+<section id="s-link" class="ctr"><div class="orn">✦</div><h2>It's wrapped and ready</h2><p class="sub">Copy this link and send it.</p><input id="olink" class="inp" readonly><div class="row"><button id="copy" onclick="copyLink()">Copy</button><button class="bg" onclick="go('s-notif')">Preview it</button></div></section>
+</div></div>
+<script>
+const sb=supabase.createClient('https://caheredfekvzinpykelv.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNhaGVyZWRmZWt2emlucHlrZWx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1NjQ1ODMsImV4cCI6MjEwNjE0MDU4M30.pslYFUfZMb-MHKuvmxW7b0DRQeT0YCpJ5_Gjhb3VIzU');
+const RZP='rzp_live_SmizRaPApu81ZS',BASE=99,COUPONS={FAHH:0,FAHH1:1,LOVE:79},TABLE='princess_flow',BUCKET='photos',PK='princess_pending_order_v1';
+const SARC=["Come on, just say yes","The button ran off to the North Pole","Santa is watching","That's Naughty List behaviour","No? At Christmas?","It's stuck in the chimney","I'll wait by the tree"];
+const $=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
+let st={to:'',from:'',msg:'',q:'',photos:[null,null,null]},slot=0,price=BASE,cp=null,si=0,timer,busy=false;
+
+/* effects */
+const cv=$('sky'),cx=cv.getContext('2d');let W,H,sparks=[];
+const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};size();addEventListener('resize',size);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const flakes=Array.from({length:calm?0:90},()=>{const z=Math.random();return{x:Math.random()*W,y:Math.random()*H,z,p:Math.random()*6}});
+const dot=document.createElement('canvas');dot.width=dot.height=32;{const g=dot.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.4,'rgba(255,255,255,.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32)}
+function spark(x,y,n,power){if(calm)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(.2+Math.random())*power;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,r:1+Math.random()*2})}}
+let last=0;
+function draw(t){const k=Math.min((t-last)/16.7||1,3);last=t;cx.clearRect(0,0,W,H);
+for(const f of flakes){f.y+=(.25+f.z*.9)*k;f.p+=.008*k;f.x+=Math.sin(f.p)*.3*k;if(f.y>H+10){f.y=-10;f.x=Math.random()*W}const d=3+f.z*f.z*9;cx.globalAlpha=.35+f.z*.45;cx.drawImage(dot,f.x,f.y,d,d)}
+sparks=sparks.filter(s=>s.life>0);cx.fillStyle='#e9b650';
+for(const s of sparks){s.vx*=.97;s.vy=s.vy*.97+.04;s.x+=s.vx*k;s.y+=s.vy*k;s.life-=.009*k;cx.globalAlpha=Math.max(s.life,0)*(.6+.4*Math.sin(s.life*30));cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()}
+cx.globalAlpha=1;requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+for(let i=0;i<14;i++){const l=document.createElement('i');l.style.cssText=`--c:${['#ff4d5e','#ffd27a','#5fd08f','#6ec6ff'][i%4]};animation-delay:${i*.17}s`;$('lights').appendChild(l)}
+
+function go(id){all('section').forEach(s=>{s.classList.remove('on');s.style.display=''});$(id).classList.add('on');$('no').classList.remove('run');if(id==='s-env')$('gift').classList.remove('open');if(id==='s-letter')type(st.msg)}
+function openGift(){$('gift').classList.add('open');const r=$('gift').getBoundingClientRect();spark(r.x+r.width/2,r.y+60,80,5);setTimeout(()=>go('s-q'),1200)}
+function yes(){go('s-cel');spark(W/2,H*.4,160,7)}
+function runNo(e){e.preventDefault();const b=$('no');b.classList.add('run');const r=document.querySelector('.card').getBoundingClientRect();b.style.left=r.left+10+Math.random()*(r.width-b.offsetWidth-20)+'px';b.style.top=Math.max(10,Math.min(innerHeight-60,r.top+Math.random()*(r.height-60)))+'px';$('toast').textContent=SARC[si++%SARC.length]}
+['pointerenter','pointerdown','click'].forEach(n=>$('no').addEventListener(n,runNo));
+function type(t){clearInterval(timer);const c=Array.from(t);let i=0;$('lt').textContent='';timer=setInterval(()=>{$('lt').textContent+=c[i++]||'';$('lt').scrollTop=1e5;if(i>=c.length)clearInterval(timer)},28)}
+
+/* build */
+function pick(i){slot=i;$('file').click()}
+function compress(f,m=720){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onerror=no;im.onload=()=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.68))};im.src=u})}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const el=all('.slot')[slot];el.textContent='optimizing…';try{const d=await compress(f);st.photos[slot]=d;el.innerHTML=`<img src="${d}" alt="">`}catch(x){el.textContent='try another'}e.target.value=''};
+const blank='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="250"><rect width="200" height="250" fill="#f3e6cb"/><text x="100" y="145" font-size="64" text-anchor="middle"></text></svg>');
+/* static photos: try other extensions, then a tree */
+all('img[src^="photo"]').forEach(i=>{const base=i.getAttribute('src').split('.')[0],ext=['jpeg','png','webp'];i.onerror=()=>{i.src=ext.length?base+'.'+ext.shift():blank;if(!ext.length&&i.src===blank)i.onerror=null}});
+function fill(d){const{to,from,q,msg}=st;$('nsender').textContent=from;$('qt').textContent=`${q}\n${to}`;$('qs').textContent=`From: ${from}`;$('cmsg2').textContent=`Merry Christmas, ${to}!`;$('ln').textContent=$('cr').textContent=to;$('ls').textContent=$('cs').textContent=from;$('cq').textContent=`"${q}"`;$('cd').textContent=(d?new Date(d):new Date()).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});st.photos.forEach((p,i)=>$('bp'+i).src=p||blank)}
+function preview(){const to=$('i-to').value.trim(),from=$('i-from').value.trim(),msg=$('i-msg').value.trim();if(!to||!from||!msg){$('ierr').style.display='block';return}$('ierr').style.display='none';let q=document.querySelector('input[name=pq]:checked').value;if(q==='custom')q=$('i-qc').value.trim()||'Will you be my Christmas date?';Object.assign(st,{to,from,msg,q});fill();go('s-notif')}
+
+/* payment */
+function show(){$('price').textContent='₹'+price;$('paybtn').textContent=price?`Pay ₹${price}`:'Get link free'}
+function toPay(){price=BASE;cp=null;$('i-cp').value='';$('cerr').style.display='none';show();go('s-pay')}
+function coupon(){const c=$('i-cp').value.trim().toUpperCase(),ok=Object.hasOwn(COUPONS,c);$('cerr').style.display=ok?'none':'block';if(ok){cp=c;price=COUPONS[c];show()}}
+const save=o=>{try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}},load=()=>{try{return JSON.parse(localStorage.getItem(PK))}catch(e){return null}},clr=()=>{try{localStorage.removeItem(PK)}catch(e){}};
+async function again(fn,a=4){for(let i=0;;i++){try{return await fn()}catch(e){if(i>=a-1)throw e;await new Promise(r=>setTimeout(r,1000*2**i))}}}
+const order=id=>({paymentId:id,to:st.to,from:st.from,msg:st.msg,q:st.q,photos:st.photos,price,coupon:cp});
+function done(x){const o=order(x);save(o);finalize(o)}
+function pay(){if(!price){done('free_'+crypto.randomUUID());return}if(!window.Razorpay){alert("Couldn't load the payment gateway. Check your connection.");return}
+const r=new Razorpay({key:RZP,amount:price*100,currency:'INR',name:'Christmas Surprise',description:`Surprise for ${st.to}`,theme:{color:'#8f1020'},handler:x=>done(x.razorpay_payment_id),modal:{ondismiss:()=>$('paybtn').disabled=false}});
+r.on('payment.failed',x=>alert("Payment didn't go through: "+(x.error&&x.error.description||'please try again.')));r.open()}
+async function finalize(o){if(busy)return;busy=true;$('paybtn').disabled=true;$('pfail').style.display='none';const T=t=>$('ptxt').textContent=t;
+try{T('Checking your order…');const ex=await again(()=>sb.from(TABLE).select('*').eq('payment_id',o.paymentId).limit(1),2);let row=ex.data&&ex.data[0],urls;
+if(row)urls=[row.photo1,row.photo2,row.photo3];else{urls=[];for(let i=0;i<3;i++){if(!o.photos[i]){urls.push('');continue}T(`Uploading photo ${i+1} of 3…`);const p=crypto.randomUUID()+'.jpg',blob=await(await fetch(o.photos[i])).blob();await again(async()=>{const{error}=await sb.storage.from(BUCKET).upload(p,blob,{contentType:'image/jpeg'});if(error)throw error});urls.push(sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl)}
+T('Saving your surprise…');row=await again(async()=>{const{data,error}=await sb.from(TABLE).insert({recipient:o.to,sender:o.from,message:o.msg,question:o.q,photo1:urls[0],photo2:urls[1],photo3:urls[2],price:o.price,coupon:o.coupon,payment_id:o.paymentId,paid:true}).select().single();if(error)throw error;return data})}
+Object.assign(st,{to:o.to,from:o.from,msg:o.msg,q:o.q,photos:urls});fill(row.created_at);$('olink').value=`${location.origin}${location.pathname}?id=${row.id}`;clr();T('');go('s-link');spark(W/2,H/3,100,6)}
+catch(e){console.error(e);T('');$('pfail').style.display='block'}finally{busy=false;$('paybtn').disabled=false}}
+function retry(){const o=load();if(o)finalize(o)}
+function copyLink(){$('olink').select();navigator.clipboard.writeText($('olink').value).then(()=>{$('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='Copy',1800)})}
+async function dlCert(){try{await Promise.all(["italic 500 40px 'Cormorant Garamond'","500 30px 'Cormorant Garamond'","80px 'Great Vibes'"].map(f=>document.fonts.load(f)));
+const c=document.createElement('canvas');c.width=1400;c.height=990;const g=c.getContext('2d');
+const bg=g.createRadialGradient(700,495,50,700,495,850);bg.addColorStop(0,'#fffdf7');bg.addColorStop(1,'#f1e2c2');g.fillStyle=bg;g.fillRect(0,0,1400,990);
+g.strokeStyle='#8f1020';g.lineWidth=34;g.strokeRect(17,17,1366,956);g.strokeStyle='#b88a3b';[[50,5],[66,2],[78,2]].forEach(([m,w])=>{g.lineWidth=w;g.strokeRect(m,m,1400-2*m,990-2*m)});
+g.textAlign='center';
+const line=(t,y,font,color)=>{g.fillStyle=color;let n=parseInt(font.match(/(\d+)px/)[1]);do{g.font=font.replace(/\d+px/,n+'px');n-=2}while(g.measureText(t).width>1160&&n>14);g.fillText(t,700,y)};
+const serif="'Cormorant Garamond', serif",red='#8f1020',ink='#4a2a22';
+line('✦',145,'44px serif','#b88a3b');
+line('Certificate of Christmas Magic',230,'italic 500 70px '+serif,red);
+line('This is to certify that',312,'500 32px '+serif,ink);
+line(st.to,438,"104px 'Great Vibes', cursive",red);
+g.fillStyle='#b88a3b';g.fillRect(400,472,600,2);
+line(`said yes to ${st.from}'s question`,534,'500 32px '+serif,ink);
+line(`“${st.q}”`,604,'italic 500 40px '+serif,ink);
+line('and is on the Nice List, officially and forever.',672,'500 32px '+serif,ink);
+g.fillStyle=red;g.beginPath();g.arc(700,808,66,0,7);g.fill();g.strokeStyle='#d9b56a';g.lineWidth=6;g.stroke();line('✦',830,'62px serif','#f6dfa6');
+g.fillStyle=ink;g.font='500 30px '+serif;g.fillText($('cd').textContent,330,825);g.font="56px 'Great Vibes', cursive";g.fillText(st.from,1070,825);
+g.fillStyle='#b88a3b';g.fillRect(190,845,280,2);g.fillRect(930,845,280,2);
+g.fillStyle=ink;g.font='500 24px '+serif;g.fillText('Date',330,880);g.fillText('With love',1070,880);
+const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:[700,495]});d.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,700,495);d.save('christmas-certificate.pdf')}catch(e){alert("Couldn't generate the certificate. Try again.")}}
+const tick=()=>{const d=new Date();$('clk').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,15000);
+
+/* opening a shared link, or resuming a paid order */
+(async()=>{const id=new URLSearchParams(location.search).get('id');
+if(id){try{const{data,error}=await again(()=>sb.from(TABLE).select('*').eq('id',id).eq('paid',true).single(),3);if(error||!data)throw error||0;
+Object.assign(st,{to:data.recipient,from:data.sender,msg:data.message,q:data.question,photos:[data.photo1,data.photo2,data.photo3]});fill(data.created_at);
+$('gact').innerHTML='<button class="bg" onclick="go(\'s-cert\')">Back</button>';$('nedit').remove();$('eedit').remove();document.documentElement.classList.remove('viewer');go('s-notif')}
+catch(e){$('bspin').style.display='none';$('btxt').textContent="This link isn't loading. Check your connection and try again.";$('bretry').style.display='block'}return}
+const o=load();if(o){Object.assign(st,{to:o.to,from:o.from,msg:o.msg,q:o.q,photos:o.photos});price=o.price;cp=o.coupon;fill();show();go('s-pay');$('pfail').style.display='block'}})();
+</script>
+</body></html>
