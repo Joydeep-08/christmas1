@@ -5,7 +5,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,700;1,700&family=Dancing+Script:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>if(new URLSearchParams(location.search).get('id'))document.documentElement.classList.add('viewer')</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -127,6 +126,29 @@ button:hover{box-shadow:0 10px 20px -12px #14251d}
 .cert #cr{font:400 44px/1.3 'Great Vibes';color:#8f1020!important;border-bottom:1px solid #b88a3b;margin:4px 20px 10px}
 .cert #cq{font-style:italic;font-size:18px;margin:4px 0 8px}.cert #cd{font-size:13px;margin-top:12px}
 .seal{width:62px;height:62px;margin:12px auto 0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#f6dfa6;background:radial-gradient(circle at 35% 30%,#c22a3b,#6b0b18);box-shadow:0 0 0 3px #f6dfa6,0 0 0 6px #8f1020}
+/* scrapbook gallery */
+.board{position:relative;width:100%;aspect-ratio:1/2.05;margin:8px 0 14px;container-type:inline-size;flex:none}
+.board .ph{position:absolute;padding:2cqw 2cqw 1.5cqw;font-size:5.4cqw;line-height:1.5;rotate:var(--r)}
+.board .ph:hover{rotate:0deg;scale:1.05;z-index:5}
+.board .ph img{display:block}
+.board .ph:before{content:'';position:absolute;top:-2.5cqw;left:34%;width:32%;height:5cqw;background:rgba(216,189,131,.65);rotate:-4deg}
+.p0{left:2%;top:1%;width:47%;--r:-7deg}.p1{left:53%;top:8%;width:43%;--r:6deg}
+.p2{left:5%;top:35%;width:41%;--r:5deg}.p3{left:49%;top:39%;width:47%;--r:-5deg}
+.p4{left:45%;top:69%;width:45%;--r:4deg}
+.bit{position:absolute;z-index:3;font:700 4.3cqw/1.25 'Dancing Script',cursive;font-style:normal;padding:1.6cqw 3cqw;background:#fff;color:var(--green);box-shadow:0 6px 12px -7px rgba(20,37,29,.6)}
+.b1{left:58%;top:2%;rotate:-5deg;background:#f8dfe0;border-radius:20px}
+.b2{left:47%;top:32%;rotate:4deg;background:#fdf1c9}
+.b3{left:2%;top:31%;rotate:-6deg;background:#e3ecdf;border-radius:20px}
+.memo{left:2%;top:68%;width:40%;rotate:-4deg;text-align:left;font-size:4.8cqw;line-height:1.55;background:#fffdf7}
+.b4{left:6%;top:90%;rotate:5deg;background:#f8dfe0}
+.b5{left:81%;top:66%;rotate:12deg;background:var(--red);color:#fff;border-radius:50%;padding:4cqw 3cqw}
+.d1,.d2,.d3,.d4{background:none;box-shadow:none;font-size:9cqw}
+.d1{left:47%;top:23%;rotate:15deg}.d2{left:87%;top:35%}.d3{left:36%;top:62%;rotate:-12deg}.d4{left:84%;top:93%;rotate:8deg}
+/* notification contrast + typing cursor */
+.phone{background:linear-gradient(#0e1533,#43264f 55%,#8d2b3c)}
+#nedit{background:#fbf8f2;color:#8d2b3c;border-color:#fbf8f2;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.n b{color:#9e2b33}.n.glow{background:#fff3cf;border-color:#f1c65b}
+#lt.typing:after{content:'|';color:var(--red);animation:blink .7s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 </style></head><body>
 <canvas id="sky"></canvas>
 <div class="frame"><div class="lights" id="lights"></div><div class="card">
@@ -156,8 +178,8 @@ You're still the best gift I ever got.</textarea>
 <section id="s-notif" class="phone"><button id="nedit" class="bg back" onclick="go('s-intake')">Edit</button>
 <div class="clock"><b id="clk"></b>Merry Christmas</div>
 <div class="n"> <b>Delivery</b><br>Your package arrives today</div>
-<div class="n" style="animation-delay:.3s"> <b>Reminder</b><br>Hot cocoa is getting cold</div>
-<div class="n" style="animation-delay:.6s"> <b>Music</b><br>Your carol playlist is ready</div>
+<div class="n" style="animation-delay:.3s"> <b>Reminder</b><br>Your Christmas cake is waiting</div>
+<div class="n" style="animation-delay:.6s"> <b>Music</b><br>Your Christmas songs are ready</div>
 <div class="n glow" onclick="go('s-env')"> <b id="nsender">Someone</b><br>has a Christmas message for you. Tap to open</div>
 </section>
 
@@ -175,18 +197,27 @@ You're still the best gift I ever got.</textarea>
 <div style="padding:18px 22px"><h1 style="font-size:19px">Dear <span id="ln"></span>,</h1><div id="lt"></div><p class="fs" style="text-align:right;font-size:18px">from <span id="ls"></span></p>
 <div class="row"><button class="bg" onclick="go('s-cel')">Back</button><button onclick="go('s-cert')">Next</button></div></div></section>
 
-<section id="s-cert" class="ctr"><div class="cert"><h2 style="font-size:19px">Certificate of Christmas Magic</h2>This is to certify that<div class="fs" id="cr" style="font-size:26px;color:var(--red)"></div>said <b>YES</b> to <span id="cs"></span>'s question:<div class="fd" id="cq"></div>and is on the Nice List forever.<div id="cd"></div><div class="seal">✦</div></div>
-<div class="row"><button class="bg" onclick="go('s-letter')">Back</button><button onclick="dlCert()">Download</button><button onclick="go('s-gal')">Next</button></div></section>
+<section id="s-cert" class="ctr" style="padding:54px 16px 22px"><h2>A tree, just for you</h2><p class="sub">Keep it forever ♡</p>
+<canvas id="tree" width="1080" height="1500" style="width:100%;border-radius:18px;box-shadow:0 22px 40px -20px #0b1622"></canvas>
+<div class="row"><button class="bg" onclick="go('s-letter')">Back</button><button onclick="dlTree()">Save my tree</button><button onclick="go('s-gal')">Next</button></div></section>
 
-<section id="s-gal" style="padding:44px 20px 24px;text-align:center"><h2>A winter of little moments</h2>
-<div class="grid">
-<div class="ph"><img id="bp0" alt="">My favourite person</div>
-<div class="note"><b>Why you're on the Nice List</b><br>★ You're kind<br>★ You lift everyone<br>★ You make it magical</div>
-<div class="ph"><img id="bp1" alt="">My happiness</div>
-<div class="ph"><img src="photo.jpg" alt="">My snow angel</div>
-<div class="ph"><img id="bp2" alt="">You + me</div>
-<div class="ph"><img src="photo1.jpg" alt="">My star</div></div>
-<p class="fs" style="font-size:18px">Every day feels like Christmas with you</p>
+<section id="s-gal" style="padding:40px 14px 24px;text-align:center"><h2>Our little moments</h2>
+<p class="fs" style="font-size:19px;color:var(--red)">all about my favourite person ♡</p>
+<div class="board">
+<div class="ph p0"><img id="bp0" alt="">my favourite person 🧸</div>
+<div class="ph p1"><img id="bp1" alt="">my happy place ♡</div>
+<div class="ph p2"><img src="photo.jpg" alt="">so sweet ❄️</div>
+<div class="ph p3"><img id="bp2" alt="">you + me, always</div>
+<div class="ph p4"><img src="photo1.jpg" alt="">my little star ✨</div>
+<span class="bit b1">so cute 🎀</span>
+<span class="bit b2">stole my hoodie<br>(and my heart)</span>
+<span class="bit b3">need a hug?</span>
+<div class="bit memo"><b>nice list, because</b><br>♡ that smile<br>♡ happy dance<br>♡ warm hugs<br>♡ you're you</div>
+<span class="bit b4">you make me<br>smile a lot</span>
+<span class="bit b5">mine ♡</span>
+<i class="bit d1">🍪</i><i class="bit d2">🎄</i><i class="bit d3">💌</i><i class="bit d4">☕</i>
+</div>
+<p class="fs" style="font-size:22px">every day feels like Christmas with you</p>
 <div class="row" id="gact"><button class="bg" onclick="go('s-cert')">Back</button><button onclick="toPay()">Generate link</button></div></section>
 
 <section id="s-pay" class="ctr"><h2>Almost there</h2><p class="sub">Unlock the link to send it.</p><h1 id="price" style="font-size:40px;color:var(--red);margin-bottom:14px"></h1>
@@ -220,12 +251,12 @@ cx.globalAlpha=1;requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
 for(let i=0;i<14;i++){const l=document.createElement('i');l.style.cssText=`--c:${['#ff4d5e','#ffd27a','#5fd08f','#6ec6ff'][i%4]};animation-delay:${i*.17}s`;$('lights').appendChild(l)}
 
-function go(id){all('section').forEach(s=>{s.classList.remove('on');s.style.display=''});$(id).classList.add('on');$('no').classList.remove('run');if(id==='s-env')$('gift').classList.remove('open');if(id==='s-letter')type(st.msg)}
+function go(id){all('section').forEach(s=>{s.classList.remove('on');s.style.display=''});$(id).classList.add('on');$('no').classList.remove('run');if(id==='s-env')$('gift').classList.remove('open');if(id==='s-letter')type(st.msg);if(id==='s-cert')drawTree()}
 function openGift(){$('gift').classList.add('open');const r=$('gift').getBoundingClientRect();spark(r.x+r.width/2,r.y+60,80,5);setTimeout(()=>go('s-q'),1200)}
 function yes(){go('s-cel');spark(W/2,H*.4,160,7)}
 function runNo(e){e.preventDefault();const b=$('no');b.classList.add('run');const r=document.querySelector('.card').getBoundingClientRect();b.style.left=r.left+10+Math.random()*(r.width-b.offsetWidth-20)+'px';b.style.top=Math.max(10,Math.min(innerHeight-60,r.top+Math.random()*(r.height-60)))+'px';$('toast').textContent=SARC[si++%SARC.length]}
 ['pointerenter','pointerdown','click'].forEach(n=>$('no').addEventListener(n,runNo));
-function type(t){clearInterval(timer);const c=Array.from(t);let i=0;$('lt').textContent='';timer=setInterval(()=>{$('lt').textContent+=c[i++]||'';$('lt').scrollTop=1e5;if(i>=c.length)clearInterval(timer)},28)}
+function type(t){clearInterval(timer);const c=Array.from(t);let i=0;$('lt').textContent='';$('lt').classList.add('typing');timer=setInterval(()=>{$('lt').textContent+=c[i++]||'';$('lt').scrollTop=1e5;if(i>=c.length){clearInterval(timer);$('lt').classList.remove('typing')}},55)}
 
 /* build */
 function pick(i){slot=i;$('file').click()}
@@ -234,7 +265,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const el=all
 const blank='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="250"><rect width="200" height="250" fill="#f3e6cb"/><text x="100" y="145" font-size="64" text-anchor="middle"></text></svg>');
 /* static photos: try other extensions, then a tree */
 all('img[src^="photo"]').forEach(i=>{const base=i.getAttribute('src').split('.')[0],ext=['jpeg','png','webp'];i.onerror=()=>{i.src=ext.length?base+'.'+ext.shift():blank;if(!ext.length&&i.src===blank)i.onerror=null}});
-function fill(d){const{to,from,q,msg}=st;$('nsender').textContent=from;$('qt').textContent=`${q}\n${to}`;$('qs').textContent=`From: ${from}`;$('cmsg2').textContent=`Merry Christmas, ${to}!`;$('ln').textContent=$('cr').textContent=to;$('ls').textContent=$('cs').textContent=from;$('cq').textContent=`"${q}"`;$('cd').textContent=(d?new Date(d):new Date()).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});st.photos.forEach((p,i)=>$('bp'+i).src=p||blank)}
+function fill(d){const{to,from,q,msg}=st;$('nsender').textContent=from;$('qt').textContent=`${q}\n${to}`;$('qs').textContent=`From: ${from}`;$('cmsg2').textContent=`Merry Christmas, ${to}!`;$('ln').textContent=to;$('ls').textContent=from;st.photos.forEach((p,i)=>$('bp'+i).src=p||blank)}
 function preview(){const to=$('i-to').value.trim(),from=$('i-from').value.trim(),msg=$('i-msg').value.trim();if(!to||!from||!msg){$('ierr').style.display='block';return}$('ierr').style.display='none';let q=document.querySelector('input[name=pq]:checked').value;if(q==='custom')q=$('i-qc').value.trim()||'Will you be my Christmas date?';Object.assign(st,{to,from,msg,q});fill();go('s-notif')}
 
 /* payment */
@@ -256,26 +287,38 @@ Object.assign(st,{to:o.to,from:o.from,msg:o.msg,q:o.q,photos:urls});fill(row.cre
 catch(e){console.error(e);T('');$('pfail').style.display='block'}finally{busy=false;$('paybtn').disabled=false}}
 function retry(){const o=load();if(o)finalize(o)}
 function copyLink(){$('olink').select();navigator.clipboard.writeText($('olink').value).then(()=>{$('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='Copy',1800)})}
-async function dlCert(){try{await Promise.all(["italic 500 40px 'Cormorant Garamond'","500 30px 'Cormorant Garamond'","80px 'Great Vibes'"].map(f=>document.fonts.load(f)));
-const c=document.createElement('canvas');c.width=1400;c.height=990;const g=c.getContext('2d');
-const bg=g.createRadialGradient(700,495,50,700,495,850);bg.addColorStop(0,'#fffdf7');bg.addColorStop(1,'#f1e2c2');g.fillStyle=bg;g.fillRect(0,0,1400,990);
-g.strokeStyle='#8f1020';g.lineWidth=34;g.strokeRect(17,17,1366,956);g.strokeStyle='#b88a3b';[[50,5],[66,2],[78,2]].forEach(([m,w])=>{g.lineWidth=w;g.strokeRect(m,m,1400-2*m,990-2*m)});
+async function drawTree(){const c=$('tree'),g=c.getContext('2d');
+await Promise.all(["italic 500 40px 'Cormorant Garamond'","90px 'Great Vibes'"].map(f=>document.fonts.load(f))).catch(()=>{});
+const pics=await Promise.all(st.photos.map(p=>new Promise(ok=>{if(!p)return ok(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=p})));
+let n=7;const R=()=>(n=n*16807%2147483647)/2147483647;
+const dot=(x,y,r,col,glow=0)=>{g.save();g.shadowColor=col;g.shadowBlur=glow;g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()};
+const bg=g.createLinearGradient(0,0,0,1500);bg.addColorStop(0,'#0b1430');bg.addColorStop(.55,'#27325c');bg.addColorStop(.72,'#6b4d6e');bg.addColorStop(1,'#141b36');g.fillStyle=bg;g.fillRect(0,0,1080,1500);
+for(let i=0;i<260;i++)dot(R()*1080,R()*900,R()*2+.5,`rgba(255,255,255,${.25+R()*.6})`);
+dot(880,170,58,'#ffefc9',70);dot(905,152,52,'#121c3b');
+g.fillStyle='#e9eefb';g.beginPath();g.moveTo(0,1040);g.quadraticCurveTo(540,940,1080,1040);g.lineTo(1080,1130);g.quadraticCurveTo(540,1060,0,1130);g.fill();
+const halo=g.createRadialGradient(540,620,40,540,620,520);halo.addColorStop(0,'rgba(255,214,150,.38)');halo.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=halo;g.fillRect(0,100,1080,1040);
+g.fillStyle='#4a2f2a';g.fillRect(505,940,70,85);
+[[650,1000,385],[540,880,345],[430,750,300],[320,610,245],[220,465,185],[170,340,120]].forEach(([top,bot,w])=>{const path=()=>{g.beginPath();g.moveTo(540,top);g.quadraticCurveTo(540+w*.3,bot-70,540+w,bot);for(let k=1;k<=10;k++){const x=540+w-k*w/5;g.quadraticCurveTo(x+w/10,bot+36,x,bot)}g.quadraticCurveTo(540-w*.3,bot-70,540,top)};
+const gr=g.createLinearGradient(0,top,0,bot+20);gr.addColorStop(0,'#3d8266');gr.addColorStop(1,'#0e3029');g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=26;g.shadowOffsetY=12;g.fillStyle=gr;path();g.fill();g.restore();
+g.save();path();g.clip();g.lineWidth=2;for(let k=0;k<w*3;k++){const x=540+(R()-.5)*2*w,y=top+R()*(bot-top+30);g.strokeStyle=['rgba(150,205,165,.35)','rgba(8,40,30,.45)','rgba(95,160,125,.4)'][k%3];g.beginPath();g.moveTo(x,y);g.lineTo(x+(x<540?-9:9),y+11);g.stroke()}g.restore();
+g.strokeStyle='rgba(240,246,255,.75)';g.lineWidth=5;g.lineCap='round';for(let k=0;k<10;k++){const x=540+w-k*w/5;g.beginPath();g.moveTo(x-5,bot+3);g.quadraticCurveTo(x-w/10,bot+28,x-w/5+5,bot+3);g.stroke()}});
+[[330,75],[465,135],[610,190],[750,245],[885,295]].forEach(([y,w])=>{g.strokeStyle='rgba(241,210,140,.8)';g.lineWidth=2;g.beginPath();g.moveTo(540-w,y);g.quadraticCurveTo(540,y+85,540+w,y-25);g.stroke();
+for(let k=0;k<=22;k++){const t=k/22,u=1-t;dot(540-w*u*u+w*t*t,u*u*y+2*u*t*(y+85)+t*t*(y-25),3,'#ffe7a8',14)}});
+for(let i=0;i<55;i++){const y=270+R()*700,w=(y-170)*.4;dot(540+(R()-.5)*1.6*w,y,2+R()*2.5,['#fff6dc','#ff9aa8','#f1c65b'][i%3],10)}
+[[540,455],[405,700],[670,855]].forEach(([x,y],i)=>{const r=i?76:66;g.strokeStyle='#e8c170';g.lineWidth=3;g.beginPath();g.moveTo(x,y-r-34);g.lineTo(x,y-r);g.stroke();
+dot(x,y,r+6,'#f1d28c',24);const p=pics[i];g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();
+if(p){const m=Math.min(p.width,p.height);g.drawImage(p,(p.width-m)/2,(p.height-m)/2,m,m,x-r,y-r,2*r,2*r)}else{g.fillStyle=['#a8333b','#c98a94','#8d242d'][i];g.fillRect(x-r,y-r,2*r,2*r)}g.restore()});
+g.save();g.shadowColor='#ffe29a';g.shadowBlur=60;g.fillStyle='#ffe9ad';g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,r=k%2?26:62;g.lineTo(540+Math.cos(a)*r,180+Math.sin(a)*r)}g.fill();g.restore();
+[[240,'#a8333b'],[330,'#f4e6c8'],[755,'#2f6b55'],[850,'#a8333b']].forEach(([x,col],i)=>{const y=1010+(i%2)*25;g.fillStyle=col;g.fillRect(x-38,y,76,62);g.fillStyle='#e8c170';g.fillRect(x-7,y,14,62);dot(x-12,y-5,11,'#e8c170');dot(x+12,y-5,11,'#e8c170')});
 g.textAlign='center';
-const line=(t,y,font,color)=>{g.fillStyle=color;let n=parseInt(font.match(/(\d+)px/)[1]);do{g.font=font.replace(/\d+px/,n+'px');n-=2}while(g.measureText(t).width>1160&&n>14);g.fillText(t,700,y)};
-const serif="'Cormorant Garamond', serif",red='#8f1020',ink='#4a2a22';
-line('✦',145,'44px serif','#b88a3b');
-line('Certificate of Christmas Magic',230,'italic 500 70px '+serif,red);
-line('This is to certify that',312,'500 32px '+serif,ink);
-line(st.to,438,"104px 'Great Vibes', cursive",red);
-g.fillStyle='#b88a3b';g.fillRect(400,472,600,2);
-line(`said yes to ${st.from}'s question`,534,'500 32px '+serif,ink);
-line(`“${st.q}”`,604,'italic 500 40px '+serif,ink);
-line('and is on the Nice List, officially and forever.',672,'500 32px '+serif,ink);
-g.fillStyle=red;g.beginPath();g.arc(700,808,66,0,7);g.fill();g.strokeStyle='#d9b56a';g.lineWidth=6;g.stroke();line('✦',830,'62px serif','#f6dfa6');
-g.fillStyle=ink;g.font='500 30px '+serif;g.fillText($('cd').textContent,330,825);g.font="56px 'Great Vibes', cursive";g.fillText(st.from,1070,825);
-g.fillStyle='#b88a3b';g.fillRect(190,845,280,2);g.fillRect(930,845,280,2);
-g.fillStyle=ink;g.font='500 24px '+serif;g.fillText('Date',330,880);g.fillText('With love',1070,880);
-const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:[700,495]});d.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,700,495);d.save('christmas-certificate.pdf')}catch(e){alert("Couldn't generate the certificate. Try again.")}}
+const line=(t,y,size,font,col)=>{g.fillStyle=col;do{g.font=font.replace('#',size);size-=2}while(g.measureText(t).width>980&&size>16);g.fillText(t,540,y)};
+const serif="italic 500 #px 'Cormorant Garamond', serif",script="#px 'Great Vibes', cursive";
+line('Merry Christmas,',1185,58,script,'#f1d28c');line(st.to,1280,104,script,'#fff');
+line('Wishing you lots of happiness,',1340,36,serif,'#e6e9f7');
+line('big smiles and all your dreams.',1386,36,serif,'#e6e9f7');
+line('with all my love, '+st.from,1455,48,script,'#f4a9b0');
+for(let i=0;i<90;i++)dot(R()*1080,R()*1500,R()*4+1,'rgba(255,255,255,.55)',8)}
+async function dlTree(){try{await drawTree();$('tree').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='christmas-tree.png';a.click()})}catch(e){alert("Couldn't save the tree. Try again.")}}
 const tick=()=>{const d=new Date();$('clk').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,15000);
 
 /* opening a shared link, or resuming a paid order */
