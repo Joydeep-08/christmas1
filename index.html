@@ -145,9 +145,8 @@ button:hover{box-shadow:0 10px 20px -12px #14251d}
 .d1,.d2,.d3,.d4{background:none;box-shadow:none;font-size:9cqw}
 .d1{left:47%;top:23%;rotate:15deg}.d2{left:87%;top:35%}.d3{left:36%;top:62%;rotate:-12deg}.d4{left:84%;top:93%;rotate:8deg}
 /* notification contrast + typing cursor */
-.phone{background:linear-gradient(#0e1533,#43264f 55%,#8d2b3c)}
-#nedit{background:#fbf8f2;color:#8d2b3c;border-color:#fbf8f2;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.n b{color:#9e2b33}.n.glow{background:#fff3cf;border-color:#f1c65b}
+#nedit{background:#fbf8f2;color:#1f3b30;border-color:#fbf8f2;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.n.glow{background:#fbf8f2;border-color:#b8955a}
 #lt.typing:after{content:'|';color:var(--red);animation:blink .7s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head><body>
@@ -181,8 +180,8 @@ You're still the best gift I ever got.</textarea>
 <section id="s-notif" class="phone"><button id="nedit" class="bg back" onclick="go('s-intake')">Edit</button>
 <div class="clock"><b id="clk"></b>Merry Christmas</div>
 <div class="n"> <b>Delivery</b><br>Your package arrives today</div>
-<div class="n" style="animation-delay:.3s"> <b>Reminder</b><br>Your Christmas cake is waiting</div>
-<div class="n" style="animation-delay:.6s"> <b>Music</b><br>Your Christmas songs are ready</div>
+<div class="n" style="animation-delay:.3s"> <b>Reminder</b><br>Hot cocoa is getting cold</div>
+<div class="n" style="animation-delay:.6s"> <b>Music</b><br>Your carol playlist is ready</div>
 <div class="n glow" onclick="music();go('s-env')"> <b id="nsender">Someone</b><br>has a Christmas message for you. Tap to open</div>
 </section>
 
@@ -262,7 +261,7 @@ function openGift(){$('gift').classList.add('open');const r=$('gift').getBoundin
 function yes(){go('s-cel');spark(W/2,H*.4,160,7)}
 function runNo(e){e.preventDefault();const b=$('no');b.classList.add('run');const r=document.querySelector('.card').getBoundingClientRect();b.style.left=r.left+10+Math.random()*(r.width-b.offsetWidth-20)+'px';b.style.top=Math.max(10,Math.min(innerHeight-60,r.top+Math.random()*(r.height-60)))+'px';$('toast').textContent=SARC[si++%SARC.length]}
 ['pointerenter','pointerdown','click'].forEach(n=>$('no').addEventListener(n,runNo));
-function type(t){clearInterval(timer);const c=Array.from(t);let i=0;$('lt').textContent='';$('lt').classList.add('typing');timer=setInterval(()=>{$('lt').textContent+=c[i++]||'';$('lt').scrollTop=1e5;if(i>=c.length){clearInterval(timer);$('lt').classList.remove('typing')}},55)}
+let type;
 
 /* build */
 function pick(i){slot=i;$('file').click()}
@@ -352,11 +351,11 @@ $('gact').innerHTML='<button class="bg" onclick="go(\'s-cert\')">Back</button>';
 catch(e){$('bspin').style.display='none';$('btxt').textContent="This link isn't loading. Check your connection and try again.";$('bretry').style.display='block'}return}
 const o=load();if(o){Object.assign(st,{to:o.to,from:o.from,msg:o.msg,q:o.q,photos:o.photos});price=o.price;cp=o.coupon;fill();show();go('s-pay');$('pfail').style.display='block'}})();
 </script>
-<!-- CHRISTMAS UPGRADE: paste this whole block just above </body> -->
-<!-- CHRISTMAS UPGRADE: paste this whole block just above </body> -->
 <style>
-#s-notif.on>.n.glow{background:#ffe57a;border:2px solid #ffd23f;animation:rise .9s .24s cubic-bezier(.16,1,.3,1) both,halo 1.8s 1.2s ease-in-out infinite alternate}
-@keyframes halo{from{box-shadow:0 0 10px 2px rgba(255,218,70,.35)}to{box-shadow:0 0 30px 10px rgba(255,218,70,.65)}}
+.n b{color:#1f3b30}
+#s-notif.on>.n.glow{animation:rise .9s .24s cubic-bezier(.16,1,.3,1) both,softglow 1.6s 1.2s ease-in-out infinite alternate}
+@keyframes softglow{to{box-shadow:0 0 22px 3px rgba(255,210,122,.6)}}
+#lt{font:600 19px/28px 'Dancing Script',cursive;color:#3a2a24;max-height:280px}
 </style>
 <script>
 /* bouquet photo */
@@ -370,8 +369,8 @@ preview=function(){oldPreview();if($('s-notif').classList.contains('on'))music()
 /* typewriter letter */
 type=function(t){clearTimeout(timer);const c=Array.from(t),el=$('lt');let i=0;el.textContent='';el.classList.add('typing');
 const next=()=>{if(i>=c.length){el.classList.remove('typing');return}const ch=c[i++];el.textContent+=ch;el.scrollTop=1e5;
-timer=setTimeout(next,'.!?\n'.includes(ch)?420:ch===','?220:65)};
-timer=setTimeout(next,900)};
+timer=setTimeout(next,'.!?\n'.includes(ch)?200:ch===','?110:32)};
+timer=setTimeout(next,400)};
 
 const fonts=()=>Promise.all(["italic 600 40px 'Cormorant Garamond'","90px 'Great Vibes'"].map(f=>document.fonts.load(f))).catch(()=>{});
 const circle=(g,x,y,r,col,glow=0)=>{g.save();g.shadowColor=col;g.shadowBlur=glow;g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()};
@@ -428,6 +427,5 @@ bow(g,540,340,44,'#e9c46a');
 [[150,1140,1],[930,1140,-1]].forEach(([x,y,d])=>{[-.5,.35].forEach(a=>{g.save();g.translate(x,y);g.rotate(a*d);g.fillStyle='#1f7a52';g.beginPath();g.ellipse(d*40,0,52,20,0,0,7);g.fill();g.restore()});[[0,0],[24,14],[6,28]].forEach(([a,b])=>circle(g,x+a*d,y+b,14,'#e0293f',6))});
 words(g,'Scan me to open your gift 🎁',1225,50,SERIF,'#fff');
 words(g,'from '+st.from,1292,62,SCRIPT,'#ffd5da')};
-</script>
 </script>
 </body></html>
