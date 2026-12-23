@@ -352,4 +352,91 @@ $('gact').innerHTML='<button class="bg" onclick="go(\'s-cert\')">Back</button>';
 catch(e){$('bspin').style.display='none';$('btxt').textContent="This link isn't loading. Check your connection and try again.";$('bretry').style.display='block'}return}
 const o=load();if(o){Object.assign(st,{to:o.to,from:o.from,msg:o.msg,q:o.q,photos:o.photos});price=o.price;cp=o.coupon;fill();show();go('s-pay');$('pfail').style.display='block'}})();
 </script>
+<!-- CHRISTMAS UPGRADE: paste this whole block just above </body> -->
+<style>
+.phone{background:linear-gradient(#090d1f,#1b2142)}
+#s-notif .clock{order:-2}
+#s-notif.on>.n{background:rgba(255,255,255,.1);color:#cfd3e6;opacity:.55;width:92%;order:0}
+#s-notif.on>.n:not(.glow) b{color:#fff}
+#s-notif.on>.n.glow{order:-1;width:100%;opacity:1;margin:0 0 22px;padding:20px 16px;font-size:15px;line-height:1.5;color:#fff;background:linear-gradient(135deg,#e0293f,#9c0f27);border:2px solid #ffd76a;animation:rise .8s .3s both,ping 1s 1.2s ease-in-out infinite alternate}
+#s-notif.on>.n.glow b{color:#ffe9a8;font-size:19px}
+.n.glow:before{content:'💌';float:left;font-size:34px;margin-right:12px}
+@keyframes ping{from{box-shadow:0 0 8px 0 #ffd76a}to{box-shadow:0 0 34px 8px rgba(255,215,106,.8);scale:1.04}}
+</style>
+<script>
+/* bouquet photo */
+[[$('lphoto'),null],[document.querySelector('.board .p2 img'),'your bouquet 💐']].forEach(([im,cap])=>{
+im.onerror=null;im.src='photo.jpeg';im.alt='Your bouquet';if(cap)im.nextSibling.textContent=cap});
+
+/* music on preview too (notification tap already plays it) */
+const oldPreview=preview;
+preview=function(){oldPreview();if($('s-notif').classList.contains('on'))music()};
+
+/* typewriter letter */
+type=function(t){clearTimeout(timer);const c=Array.from(t),el=$('lt');let i=0;el.textContent='';el.classList.add('typing');
+const next=()=>{if(i>=c.length){el.classList.remove('typing');return}const ch=c[i++];el.textContent+=ch;el.scrollTop=1e5;
+timer=setTimeout(next,'.!?\n'.includes(ch)?420:ch===','?220:65)};
+timer=setTimeout(next,900)};
+
+const fonts=()=>Promise.all(["italic 600 40px 'Cormorant Garamond'","90px 'Great Vibes'"].map(f=>document.fonts.load(f))).catch(()=>{});
+const circle=(g,x,y,r,col,glow=0)=>{g.save();g.shadowColor=col;g.shadowBlur=glow;g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()};
+const rbox=(g,x,y,w,h,r,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()};
+const words=(g,t,y,size,font,col,max=960)=>{g.textAlign='center';g.fillStyle=col;do g.font=font.replace('#',size--);while(g.measureText(t).width>max&&size>16);g.fillText(t,540,y)};
+const SCRIPT="#px 'Great Vibes', cursive",SERIF="italic 600 #px 'Cormorant Garamond', serif";
+const bow=(g,x,y,s,col)=>{g.fillStyle=col;[-1,1].forEach(d=>{g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+d*s*2,y-s*1.5,x+d*s*2.2,y+s,x,y);g.fill();
+g.beginPath();g.moveTo(x,y);g.lineTo(x+d*s*1.3,y+s*1.7);g.lineTo(x+d*s*.5,y+s*1.5);g.fill()});circle(g,x,y,s*.35,col)};
+
+/* prettier tree */
+drawTree=async function(){const c=$('tree'),g=c.getContext('2d');await fonts();
+const pics=await Promise.all(st.photos.map(p=>new Promise(ok=>{if(!p)return ok(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=p})));
+let n=11;const R=()=>(n=n*16807%2147483647)/2147483647;
+const bg=g.createLinearGradient(0,0,0,1500);bg.addColorStop(0,'#0a1033');bg.addColorStop(.55,'#2d2a63');bg.addColorStop(.75,'#8a4a76');bg.addColorStop(1,'#1a1740');g.fillStyle=bg;g.fillRect(0,0,1080,1500);
+for(let i=0;i<220;i++)circle(g,R()*1080,R()*950,R()*2+.6,'rgba(255,255,255,.7)');
+const halo=g.createRadialGradient(540,620,30,540,620,540);halo.addColorStop(0,'rgba(255,205,130,.45)');halo.addColorStop(1,'rgba(255,205,130,0)');g.fillStyle=halo;g.fillRect(0,80,1080,1080);
+g.fillStyle='#f1f0fb';g.beginPath();g.ellipse(540,1085,720,115,0,Math.PI,0);g.fill();
+const fade=g.createLinearGradient(0,1070,0,1180);fade.addColorStop(0,'#f1f0fb');fade.addColorStop(1,'rgba(241,240,251,0)');g.fillStyle=fade;g.fillRect(0,1080,1080,100);
+rbox(g,502,940,76,100,12,'#6b3f2a');
+const tiers=[[610,1000,370],[470,840,310],[345,675,245],[235,510,175]];
+tiers.forEach(([top,bot,w])=>{const gr=g.createLinearGradient(540-w,top,540+w,bot);gr.addColorStop(0,'#2f9b6e');gr.addColorStop(1,'#0c4436');
+g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=28;g.shadowOffsetY=14;g.fillStyle=gr;g.beginPath();g.moveTo(540,top);
+g.quadraticCurveTo(540+w*.35,bot-80,540+w,bot);for(let k=1;k<=8;k++){const x=540+w-k*w/4;g.quadraticCurveTo(x+w/8,bot+42,x,bot)}
+g.quadraticCurveTo(540-w*.35,bot-80,540,top);g.fill();g.restore()});
+/* light strings with tiny bulbs */
+[[420,85],[570,140],[745,205],[905,265]].forEach(([y,w])=>{const at=t=>[540-w+2*w*t,y-30*t+Math.sin(Math.PI*t)*55];
+g.strokeStyle='rgba(255,226,160,.55)';g.lineWidth=2;g.beginPath();for(let k=0;k<=30;k++)g.lineTo(...at(k/30));g.stroke();
+const m=Math.round(w/14);for(let k=0;k<=m;k++){const[x,yy]=at(k/m);circle(g,x,yy+5,4.5,['#ffe9a8','#ff8fa3','#8fe3ff'][k%3],14)}});
+/* small baubles */
+[[505,345],[600,455],[420,600],[640,590],[335,790],[560,770],[745,800],[300,965],[450,930],[620,945],[790,965]].forEach(([x,y],i)=>{
+circle(g,x,y,17,i%2?'#e0293f':'#f2c14e',10);circle(g,x-5,y-6,5,'rgba(255,255,255,.7)')});
+/* photo baubles, smaller */
+[[540,515],[420,715],[665,870]].forEach(([x,y],i)=>{const r=58,p=pics[i];circle(g,x,y,r+7,'#ffd76a',20);
+g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();if(p){const m=Math.min(p.width,p.height);g.drawImage(p,(p.width-m)/2,(p.height-m)/2,m,m,x-r,y-r,2*r,2*r)}else{g.fillStyle='#b3263a';g.fillRect(x-r,y-r,2*r,2*r)}g.restore();bow(g,x,y-r-6,15,'#e0293f')});
+g.save();g.shadowColor='#ffd76a';g.shadowBlur=70;g.fillStyle='#ffe394';g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,r=k%2?28:66;g.lineTo(540+Math.cos(a)*r,205+Math.sin(a)*r)}g.fill();g.restore();
+[[235,'#e0293f',92],[340,'#f2c14e',70],[735,'#4aa3a0',72],[840,'#e0293f',88]].forEach(([x,col,s])=>{const y=1095-s;rbox(g,x-s/2,y,s,s,10,col);g.fillStyle='#fff3d0';g.fillRect(x-6,y,12,s);bow(g,x,y,14,'#fff3d0')});
+words(g,'Merry Christmas',1190,82,SCRIPT,'#ffd76a');
+words(g,st.to,1280,100,SCRIPT,'#fff');
+words(g,'Stay happy always.',1340,42,SERIF,'#eceaff');
+words(g,'Keep smiling, keep shining ✨',1390,42,SERIF,'#eceaff');
+words(g,'With lots of love, '+st.from,1458,52,SCRIPT,'#ffb3bf');
+for(let i=0;i<80;i++)circle(g,R()*1080,R()*1130,R()*3.5+1,'rgba(255,255,255,.65)',8)};
+
+/* beautiful QR */
+drawQR=async function(){if(!window.qrcode)return;const c=$('qr'),g=c.getContext('2d');await fonts();
+const q=qrcode(0,'H');q.addData($('olink').value);q.make();const n=q.getModuleCount();
+const bg=g.createRadialGradient(540,620,80,540,675,900);bg.addColorStop(0,'#a81d35');bg.addColorStop(1,'#3d0716');g.fillStyle=bg;g.fillRect(0,0,1080,1350);
+for(let i=0;i<110;i++)circle(g,(i*397)%1080,(i*631)%1350,1.5+i%3,'rgba(255,236,190,.45)');
+g.strokeStyle='#e9c46a';g.lineWidth=4;g.strokeRect(30,30,1020,1290);g.lineWidth=1.5;g.strokeRect(46,46,988,1258);
+for(let i=0;i<=18;i++){const x=70+i*52,y=62+Math.sin(i/18*Math.PI*3)**2*26;circle(g,x,y,7,i%2?'#ffe9a8':'#fff',18)}
+words(g,'Merry Christmas',205,120,SCRIPT,'#ffe3a0');
+words(g,'a little surprise for '+st.to,270,48,SERIF,'#fff');
+g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=40;g.shadowOffsetY=18;rbox(g,130,340,820,820,60,'#fffaf0');g.restore();
+const size=672,m=size/n,x0=204,y0=414,eye=(r,k)=>(r<7&&(k<7||k>=n-7))||(r>=n-7&&k<7);
+for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k)&&!eye(r,k))rbox(g,x0+k*m+m*.04,y0+r*m+m*.04,m*.92,m*.92,m*.34,'#123c2c');
+[[0,0],[0,n-7],[n-7,0]].forEach(([r,k])=>{const x=x0+k*m,y=y0+r*m;rbox(g,x,y,7*m,7*m,2*m,'#8e1228');rbox(g,x+m,y+m,5*m,5*m,1.3*m,'#fffaf0');rbox(g,x+2*m,y+2*m,3*m,3*m,.9*m,'#123c2c')});
+circle(g,540,750,62,'#fffaf0');circle(g,540,750,52,'#c0223b');g.fillStyle='#fff';g.textAlign='center';g.font='60px serif';g.fillText('♥',540,771);
+bow(g,540,340,44,'#e9c46a');
+[[150,1140,1],[930,1140,-1]].forEach(([x,y,d])=>{[-.5,.35].forEach(a=>{g.save();g.translate(x,y);g.rotate(a*d);g.fillStyle='#1f7a52';g.beginPath();g.ellipse(d*40,0,52,20,0,0,7);g.fill();g.restore()});[[0,0],[24,14],[6,28]].forEach(([a,b])=>circle(g,x+a*d,y+b,14,'#e0293f',6))});
+words(g,'Scan me to open your gift 🎁',1225,50,SERIF,'#fff');
+words(g,'from '+st.from,1292,62,SCRIPT,'#ffd5da')};
+</script>
 </body></html>
