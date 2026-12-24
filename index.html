@@ -307,7 +307,7 @@ for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k)&&!eye(r,k))dot(x0+(k+.5
 dot(540,720,66,'#fffaf0');dot(540,720,56,'#9e2b33');g.fillStyle='#fff';g.font='64px serif';g.fillText('♥',540,742);
 g.fillStyle='#fff';g.font="italic 500 46px 'Cormorant Garamond', serif";g.fillText('scan me to open your gift',540,1215);
 g.fillStyle='#ffd5da';g.font="60px 'Great Vibes', cursive";g.fillText('from '+st.from,540,1292)}
-function dlQR(){$('qr').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='christmas-qr.png';a.click()})}
+function dlQR(){savePic($('qr'),'christmas-qr.png')}
 function copyLink(){$('olink').select();navigator.clipboard.writeText($('olink').value).then(()=>{$('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='Copy',1800)})}
 async function drawTree(){const c=$('tree'),g=c.getContext('2d');
 await Promise.all(["italic 500 40px 'Cormorant Garamond'","90px 'Great Vibes'"].map(f=>document.fonts.load(f))).catch(()=>{});
@@ -340,7 +340,16 @@ line('Wishing you lots of happiness,',1340,36,serif,'#e6e9f7');
 line('big smiles and all your dreams.',1386,36,serif,'#e6e9f7');
 line('with all my love, '+st.from,1455,48,script,'#f4a9b0');
 for(let i=0;i<90;i++)dot(R()*1080,R()*1500,R()*4+1,'rgba(255,255,255,.55)',8)}
-async function dlTree(){try{await drawTree();$('tree').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='christmas-tree.png';a.click()})}catch(e){alert("Couldn't save the tree. Try again.")}}
+function savePic(c,name){try{
+const url=c.toDataURL('image/png');
+const show=()=>{const o=document.createElement('div');o.id='savebox';o.style.cssText='position:fixed;inset:0;z-index:600;background:rgba(8,20,14,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px';
+o.innerHTML='<p style="color:#fff;font-size:14px;text-align:center">Press and hold the picture to save it</p><img alt="Your picture" style="max-width:100%;max-height:75%;border-radius:14px;-webkit-touch-callout:default"><button>Close</button>';
+o.querySelector('img').src=url;o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)};
+if(!matchMedia('(pointer:coarse)').matches){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();return}
+const bytes=Uint8Array.from(atob(url.split(',')[1]),x=>x.charCodeAt(0)),file=new File([bytes],name,{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')show()});else show()
+}catch(e){alert("Couldn't save the picture. Please take a screenshot.")}}
+function dlTree(){savePic($('tree'),'christmas-tree.png')}
 const tick=()=>{const d=new Date();$('clk').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,15000);
 
 /* opening a shared link, or resuming a paid order */
